@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AD Psychological Screening — research prototype</title>
+<style>
+:root{--bg:#f5f7fa;--card:#fff;--ink:#1f2733;--mut:#6b7684;--line:#e3e8ef;
+  --blue:#2166AC;--blue2:#4393C3;--red:#B2182B;--amber:#E08214;--teal:#35978F;--good:#2e7d54;}
+@media(prefers-color-scheme:dark){:root{--bg:#0f141a;--card:#1a222c;--ink:#e8edf3;--mut:#9aa7b5;--line:#2a3542;}}
+*{box-sizing:border-box}body{margin:0;font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"PingFang TC","Microsoft JhengHei",sans-serif;
+  background:var(--bg);color:var(--ink)}
+.wrap{max-width:1060px;margin:0 auto;padding:26px 18px 60px}
+h1{font-size:23px;margin:0 0 2px}.sub{color:var(--mut);font-size:13.5px;margin:0 0 18px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}@media(max-width:820px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 22px}
+.card h2{font-size:15px;margin:0 0 14px;letter-spacing:.02em;text-transform:uppercase;color:var(--mut)}
+label{display:block;font-size:13px;color:var(--mut);margin:12px 0 4px}
+input[type=range]{width:100%}
+.rowv{display:flex;justify-content:space-between;align-items:baseline}.rowv b{font-size:15px}
+.seg{display:flex;gap:6px;margin-top:2px}.seg button{flex:1;padding:7px;border:1px solid var(--line);background:transparent;
+  color:var(--ink);border-radius:8px;cursor:pointer;font-size:13px}.seg button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.risk{text-align:center;padding:14px 0 6px}.risk .pct{font-size:52px;font-weight:800;line-height:1}
+.band{display:inline-block;margin-top:8px;padding:4px 14px;border-radius:999px;font-weight:700;font-size:13px}
+.b-high{background:#fdecec;color:var(--red)}.b-mod{background:#fdf2e3;color:var(--amber)}.b-low{background:#e8f5ee;color:var(--good)}
+@media(prefers-color-scheme:dark){.b-high{background:#3a1e20}.b-mod{background:#3a2c17}.b-low{background:#16301f}}
+.mini{display:flex;gap:14px;margin:14px 0 4px}.mini div{flex:1;text-align:center;background:var(--bg);border-radius:10px;padding:10px}
+.mini .v{font-size:22px;font-weight:700}.mini .l{font-size:11.5px;color:var(--mut)}
+.bars{margin-top:6px}.bar{display:flex;align-items:center;gap:8px;margin:5px 0;font-size:12.5px}
+.bar .nm{width:120px;color:var(--mut);text-align:right;flex:none}.bar .tr{flex:1;height:16px;position:relative;background:var(--bg);border-radius:4px}
+.bar .fl{position:absolute;top:0;height:16px;border-radius:4px}.bar .vv{width:44px;flex:none;font-variant-numeric:tabular-nums}
+.edu{margin-top:14px;padding:14px 16px;border-left:3px solid var(--blue);background:var(--bg);border-radius:0 10px 10px 0;font-size:14px}
+.edu b{color:var(--blue)}
+.rec{margin-top:12px;padding:11px 15px;border-radius:10px;font-size:14px;font-weight:600}
+.rec.r-high{background:#fdecec;color:var(--red)}.rec.r-mod{background:#fdf2e3;color:var(--amber)}.rec.r-low{background:#e8f5ee;color:var(--good)}
+@media(prefers-color-scheme:dark){.rec.r-high{background:#3a1e20}.rec.r-mod{background:#3a2c17}.rec.r-low{background:#16301f}}
+.note{font-size:11.5px;color:var(--mut);margin-top:20px;padding-top:14px;border-top:1px solid var(--line)}
+.disc{background:#fff8e6;border:1px solid #f0d98c;color:#6b551a;border-radius:10px;padding:11px 14px;font-size:12.5px;margin-bottom:18px}
+@media(prefers-color-scheme:dark){.disc{background:#2c2612;border-color:#5c4e1e;color:#d8c98f}}
+</style></head>
+<body><div class="wrap">
+<h1>Appearance-related Psychological Screening</h1>
+<p class="sub">Explainable AI decision-support prototype for atopic dermatitis · runs entirely in your browser</p>
+<div class="disc"><b>Research prototype.</b> Derived from a single-centre cohort of 101 patients and <b>not externally validated</b>.
+For research and educational use only — not a diagnostic device and not a substitute for clinical judgement.</div>
+<div class="grid">
+  <div class="card"><h2>Patient inputs</h2>
+    <label>Age <span id="age_v" class="fv"></span></label><input id="age" type="range" min="16" max="85" value="38">
+    <label>POEM — eczema severity (0–28) <span id="POEM_v" class="fv"></span></label><input id="POEM" type="range" min="0" max="28" value="16">
+    <label>Patient global severity (0–10) <span id="GlobalSev_v" class="fv"></span></label><input id="GlobalSev" type="range" min="0" max="10" value="5">
+    <label>Facial involvement</label><div class="seg" id="Face"><button data-v="1">Yes</button><button data-v="0" class="on">No</button></div>
+    <label>Ethnicity</label><div class="seg" id="Asian"><button data-v="1" class="on">Asian</button><button data-v="0">Non-Asian</button></div>
+    <label>Systemic medication</label><div class="seg" id="Systemic"><button data-v="1">Yes</button><button data-v="0" class="on">No</button></div>
+    <label>Sex</label><div class="seg" id="sex"><button data-v="1">Male</button><button data-v="0" class="on">Female</button></div>
+  </div>
+  <div class="card"><h2>Model output</h2>
+    <div class="risk"><div class="pct" id="pct">–</div><div id="band" class="band">–</div></div>
+    <div class="mini"><div><div class="v" id="apd">–</div><div class="l">Predicted APD (z)</div></div>
+      <div><div class="v" id="dlqi">–</div><div class="l">Predicted DLQI</div></div>
+      <div><div class="v" id="conf">–</div><div class="l">Confidence</div></div></div>
+    <div class="rec" id="rec"></div>
+    <h2 style="margin-top:18px">Why — feature drivers</h2>
+    <div class="bars" id="bars"></div>
+    <div class="edu" id="edu"></div>
+  </div>
+</div>
+<p class="note">Model: L2-regularized logistic regression (cross-validated AUC 0.812; anxiety = GAD-7 ≥ 10, cohort prevalence 28.7%).
+Driver bars are exact SHAP contributions of the linear model (standardized log-odds). Predicted APD and DLQI are elastic-net regressions.
+Personalized guidance is template-generated from the dominant driver (LLM-ready hook). All computation is client-side; no data leaves this page.</p>
+</div>
+<script>
+const M={"features": ["age", "sex", "POEM", "Face", "Asian", "Systemic", "GlobalSev"], "feature_labels": {"age": "Age", "sex": "Male sex", "POEM": "POEM (eczema severity)", "Face": "Facial involvement", "Asian": "Asian ethnicity", "Systemic": "Systemic medication", "GlobalSev": "Global severity"}, "anxiety": {"coef_std": {"age": -0.4025, "sex": -0.0602, "POEM": 0.7134, "Face": 0.3203, "Asian": 0.435, "Systemic": -0.0236, "GlobalSev": 0.8432}, "intercept_std": -1.2716, "mean": {"age": 38.6634, "sex": 0.5149, "POEM": 13.0198, "Face": 0.3762, "Asian": 0.7129, "Systemic": 0.3861, "GlobalSev": 4.3663}, "scale": {"age": 11.6511, "sex": 0.4998, "POEM": 6.6778, "Face": 0.4844, "Asian": 0.4524, "Systemic": 0.4869, "GlobalSev": 2.2326}, "cv_auc": 0.812, "prevalence": 28.7}, "APD": {"coef": {"age": -0.1664, "sex": 0.127, "POEM": 0.0768, "Face": 0.1424, "Asian": 0.381, "Systemic": 0.04, "GlobalSev": 0.299}, "intercept": 0.0, "mean": {"age": 38.6634, "sex": 0.5149, "POEM": 13.0198, "Face": 0.3762, "Asian": 0.7129, "Systemic": 0.3861, "GlobalSev": 4.3663}, "scale": {"age": 11.6511, "sex": 0.4998, "POEM": 6.6778, "Face": 0.4844, "Asian": 0.4524, "Systemic": 0.4869, "GlobalSev": 2.2326}}, "DLQI": {"coef": {"age": -0.9691, "sex": 0.7306, "POEM": 1.279, "Face": 1.089, "Asian": 1.0338, "Systemic": 0.3566, "GlobalSev": 2.1286}, "intercept": 10.1584, "mean": {"age": 38.6634, "sex": 0.5149, "POEM": 13.0198, "Face": 0.3762, "Asian": 0.7129, "Systemic": 0.3861, "GlobalSev": 4.3663}, "scale": {"age": 11.6511, "sex": 0.4998, "POEM": 6.6778, "Face": 0.4844, "Asian": 0.4524, "Systemic": 0.4869, "GlobalSev": 2.2326}}, "thresholds": {"high": 0.5, "moderate": 0.25}};
+const S={age:38,POEM:16,GlobalSev:5,Face:0,Asian:1,Systemic:0,sex:0};
+const FEATS=M.features, FL=M.feature_labels;
+function sig(x){return 1/(1+Math.exp(-x));}
+function z(f,v){return (v-M.anxiety.mean[f])/M.anxiety.scale[f];}
+// APD/DLQI: elastic-net coefficients on standardized inputs
+function linStd(mod){let s=mod.intercept;for(const f of FEATS)s+=mod.coef[f]*((S[f]-mod.mean[f])/mod.scale[f]);return s;}
+const EDU={
+ GlobalSev:["disease severity","A large part of the predicted distress tracks how severe the eczema feels. Optimising dermatological control (and reassessing treatment response) is likely the highest-yield step."],
+ POEM:["eczema symptom burden","Symptom burden (itch, sleep, flares) is the dominant driver. Tightening disease control and sleep/itch management may reduce psychological load."],
+ Face:["visible facial involvement","Visible facial lesions are a major driver. Consider coping support for visibility, camouflage guidance, and lower the threshold for psychological referral."],
+ Asian:["sociocultural appearance pressure","Sociocultural appearance pressure contributes strongly. Culturally-attuned counselling and peer support may be especially relevant."],
+ age:["younger age","Younger age is associated with higher appearance-related vulnerability here; proactive screening and peer/social support are worth prioritising."],
+ sex:["sex","Demographic contribution.","low"],
+ Systemic:["systemic treatment","Treatment intensity is a minor contributor.","low"]
+};
+function render(){
+  for(const f of ["age","POEM","GlobalSev"]){const el=document.getElementById(f+"_v");if(el)el.textContent=S[f];}
+  // anxiety risk (standardized logistic)
+  let lo=M.anxiety.intercept_std, contrib={};
+  for(const f of FEATS){const c=M.anxiety.coef_std[f]*z(f,S[f]);contrib[f]=c;lo+=c;}
+  const p=sig(lo);
+  document.getElementById("pct").textContent=Math.round(p*100)+"%";
+  const band=document.getElementById("band");
+  if(p>=M.thresholds.high){band.className="band b-high";band.textContent="High anxiety risk";}
+  else if(p>=M.thresholds.moderate){band.className="band b-mod";band.textContent="Moderate risk";}
+  else{band.className="band b-low";band.textContent="Lower risk";}
+  document.getElementById("apd").textContent=linStd(M.APD).toFixed(2);
+  document.getElementById("dlqi").textContent=Math.max(0,Math.round(linStd(M.DLQI)));
+  // confidence from distance to the decision boundary
+  const dist=Math.abs(p-0.5); const conf=dist>0.30?"High":dist>0.15?"Moderate":"Low";
+  document.getElementById("conf").textContent=conf;
+  // recommended action (decision support, not an order)
+  const rec=document.getElementById("rec");
+  if(p>=M.thresholds.high){rec.className="rec r-high";rec.textContent="Recommended: administer full GAD-7 · refer to psychology / mental-health · address appearance-related distress.";}
+  else if(p>=M.thresholds.moderate){rec.className="rec r-mod";rec.textContent="Recommended: screen with GAD-7 · monitor · discuss appearance concerns and support options.";}
+  else{rec.className="rec r-low";rec.textContent="Recommended: routine dermatological care · re-screen at follow-up.";}
+  // driver bars
+  const order=FEATS.slice().sort((a,b)=>Math.abs(contrib[b])-Math.abs(contrib[a]));
+  const mx=Math.max(...FEATS.map(f=>Math.abs(contrib[f])),0.01);
+  let html="";
+  for(const f of order){const c=contrib[f],w=Math.abs(c)/mx*46,pos=c>=0;
+    html+=`<div class="bar"><div class="nm">${FL[f]}</div><div class="tr">
+      <div class="fl" style="${pos?'left:50%':'right:50%'};width:${w}%;background:${pos?'var(--red)':'var(--blue2)'}"></div>
+      <div style="position:absolute;left:50%;top:-2px;bottom:-2px;border-left:1px solid var(--line)"></div></div>
+      <div class="vv" style="color:${pos?'var(--red)':'var(--blue2)'}">${(c>=0?'+':'')+c.toFixed(2)}</div></div>`;}
+  document.getElementById("bars").innerHTML=html;
+  // personalized education from dominant positive driver
+  let topf=order.find(f=>contrib[f]>0)||order[0];
+  const e=EDU[topf]||["appearance-related distress","Consider psychological screening and support."];
+  document.getElementById("edu").innerHTML=`<b>Dominant driver: ${e[0]}.</b> ${e[1]}`+
+    (p>=M.thresholds.moderate?` <b>Suggested:</b> psychological screening (GAD-7), counselling / support-group referral, dermatology review.`:``);
+}
+document.querySelectorAll("input[type=range]").forEach(el=>el.addEventListener("input",e=>{S[e.target.id]=+e.target.value;render();}));
+document.querySelectorAll(".seg").forEach(seg=>seg.addEventListener("click",e=>{
+  if(e.target.tagName!=="BUTTON")return;const g=seg.id;S[g]=+e.target.dataset.v;
+  seg.querySelectorAll("button").forEach(b=>b.classList.remove("on"));e.target.classList.add("on");render();}));
+render();
+</script></body></html>
