@@ -69,6 +69,12 @@ Personalized guidance is template-generated from the dominant driver (LLM-ready 
 <script>
 const M={"features": ["age", "sex", "POEM", "Face", "Asian", "Systemic", "GlobalSev"], "feature_labels": {"age": "Age", "sex": "Male sex", "POEM": "POEM (eczema severity)", "Face": "Facial involvement", "Asian": "Asian ethnicity", "Systemic": "Systemic medication", "GlobalSev": "Global severity"}, "anxiety": {"coef_std": {"age": -0.4025, "sex": -0.0602, "POEM": 0.7134, "Face": 0.3203, "Asian": 0.435, "Systemic": -0.0236, "GlobalSev": 0.8432}, "intercept_std": -1.2716, "mean": {"age": 38.6634, "sex": 0.5149, "POEM": 13.0198, "Face": 0.3762, "Asian": 0.7129, "Systemic": 0.3861, "GlobalSev": 4.3663}, "scale": {"age": 11.6511, "sex": 0.4998, "POEM": 6.6778, "Face": 0.4844, "Asian": 0.4524, "Systemic": 0.4869, "GlobalSev": 2.2326}, "cv_auc": 0.812, "prevalence": 28.7}, "APD": {"coef": {"age": -0.1664, "sex": 0.127, "POEM": 0.0768, "Face": 0.1424, "Asian": 0.381, "Systemic": 0.04, "GlobalSev": 0.299}, "intercept": 0.0, "mean": {"age": 38.6634, "sex": 0.5149, "POEM": 13.0198, "Face": 0.3762, "Asian": 0.7129, "Systemic": 0.3861, "GlobalSev": 4.3663}, "scale": {"age": 11.6511, "sex": 0.4998, "POEM": 6.6778, "Face": 0.4844, "Asian": 0.4524, "Systemic": 0.4869, "GlobalSev": 2.2326}}, "DLQI": {"coef": {"age": -0.9691, "sex": 0.7306, "POEM": 1.279, "Face": 1.089, "Asian": 1.0338, "Systemic": 0.3566, "GlobalSev": 2.1286}, "intercept": 10.1584, "mean": {"age": 38.6634, "sex": 0.5149, "POEM": 13.0198, "Face": 0.3762, "Asian": 0.7129, "Systemic": 0.3861, "GlobalSev": 4.3663}, "scale": {"age": 11.6511, "sex": 0.4998, "POEM": 6.6778, "Face": 0.4844, "Asian": 0.4524, "Systemic": 0.4869, "GlobalSev": 2.2326}}, "thresholds": {"high": 0.5, "moderate": 0.25}};
 const S={age:38,POEM:16,GlobalSev:5,Face:0,Asian:1,Systemic:0,sex:0};
+try{const q=new URLSearchParams(location.search);for(const k in S){if(q.has(k))S[k]=+q.get(k);}}catch(e){}
+function syncUI(){
+  ["age","POEM","GlobalSev"].forEach(f=>{const el=document.getElementById(f);if(el)el.value=S[f];});
+  ["Face","Asian","Systemic","sex"].forEach(g=>{const seg=document.getElementById(g);
+    if(seg)seg.querySelectorAll("button").forEach(b=>b.classList.toggle("on",+b.dataset.v===S[g]));});
+}
 const FEATS=M.features, FL=M.feature_labels;
 function sig(x){return 1/(1+Math.exp(-x));}
 function z(f,v){return (v-M.anxiety.mean[f])/M.anxiety.scale[f];}
@@ -124,5 +130,5 @@ document.querySelectorAll("input[type=range]").forEach(el=>el.addEventListener("
 document.querySelectorAll(".seg").forEach(seg=>seg.addEventListener("click",e=>{
   if(e.target.tagName!=="BUTTON")return;const g=seg.id;S[g]=+e.target.dataset.v;
   seg.querySelectorAll("button").forEach(b=>b.classList.remove("on"));e.target.classList.add("on");render();}));
-render();
+syncUI();render();
 </script></body></html>
